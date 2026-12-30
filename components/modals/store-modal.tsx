@@ -10,7 +10,7 @@ import { useState } from "react";
 
 import { Modal } from "@/components/ui/modal";
 import { Input } from "@/components/ui/input";
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useStoreModal } from "@/hooks/use-store-modal";
 import { Button } from "@/components/ui/button";
 
@@ -35,8 +35,10 @@ export const StoreModal = () => {
     try {
       setLoading(true);
       const response = await axios.post('/api/stores', values);
-      window.location.assign(`/${response.data.id}`);
-    } catch (error) {
+      storeModal.onClose();
+      form.reset();
+      router.push(`/${response.data.id}`);
+    } catch {
       toast.error('Something went wrong');
     } finally {
       setLoading(false);

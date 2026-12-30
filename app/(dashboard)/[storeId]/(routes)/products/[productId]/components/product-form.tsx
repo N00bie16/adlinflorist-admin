@@ -37,7 +37,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 const formSchema = z.object({
   name: z.string().min(1),
   images: z.object({ url: z.string() }).array(),
-  price: z.coerce.number().min(1),
+  price: z.number().min(1),
   categoryId: z.string().min(1),
   colorId: z.string().min(0),
   sizeId: z.string().min(0),
@@ -110,7 +110,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       router.refresh();
       router.push(`/${params.storeId}/products`);
       toast.success(toastMessage);
-    } catch (error: any) {
+    } catch {
       toast.error("Something went wrong.");
     } finally {
       setLoading(false);
@@ -124,7 +124,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       router.refresh();
       router.push(`/${params.storeId}/products`);
       toast.success("Product deleted.");
-    } catch (error: any) {
+    } catch {
       toast.error("Something went wrong.");
     } finally {
       setLoading(false);
@@ -213,6 +213,11 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                       disabled={loading}
                       placeholder="9.99"
                       {...field}
+                      value={field.value ?? ""}
+                      onChange={(event) => {
+                        const value = event.target.valueAsNumber;
+                        field.onChange(Number.isNaN(value) ? "" : value);
+                      }}
                     />
                   </FormControl>
                   <FormMessage />
@@ -323,8 +328,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   <FormControl>
                     <Checkbox
                       checked={field.value}
-                      // @ts-ignore
-                      onCheckedChange={field.onChange}
+                      onCheckedChange={(checked) => field.onChange(checked === true)}
                     />
                   </FormControl>
                   <div className="space-y-1 leading-none">
@@ -344,8 +348,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   <FormControl>
                     <Checkbox
                       checked={field.value}
-                      // @ts-ignore
-                      onCheckedChange={field.onChange}
+                      onCheckedChange={(checked) => field.onChange(checked === true)}
                     />
                   </FormControl>
                   <div className="space-y-1 leading-none">

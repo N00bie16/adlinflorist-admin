@@ -53,9 +53,15 @@ export const ColorForm: React.FC<ColorFormProps> = ({
 
   const form = useForm<ColorFormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: initialData || {
-      name: ''
-    }
+    defaultValues: initialData
+      ? {
+          name: initialData.name ?? "",
+          value: initialData.value ?? "",
+        }
+      : {
+          name: "",
+          value: "",
+        }
   });
 
   const onSubmit = async (data: ColorFormValues) => {
@@ -69,7 +75,7 @@ export const ColorForm: React.FC<ColorFormProps> = ({
       router.refresh();
       router.push(`/${params.storeId}/colors`);
       toast.success(toastMessage);
-    } catch (error: any) {
+    } catch {
       toast.error('Something went wrong.');
     } finally {
       setLoading(false);
@@ -83,7 +89,7 @@ export const ColorForm: React.FC<ColorFormProps> = ({
       router.refresh();
       router.push(`/${params.storeId}/colors`);
       toast.success('Color deleted.');
-    } catch (error: any) {
+    } catch {
       toast.error('Make sure you removed all products using this color first.');
     } finally {
       setLoading(false);

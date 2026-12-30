@@ -21,11 +21,12 @@ import {
 } from "@/components/ui/popover"
 import { useStoreModal } from "@/hooks/use-store-modal"
 import { useParams, useRouter } from "next/navigation"
+import { Store as StoreModel } from "@prisma/client"
 
 type PopoverTriggerProps = React.ComponentPropsWithoutRef<typeof PopoverTrigger>
 
 interface StoreSwitcherProps extends PopoverTriggerProps {
-  items: Record<string, any>[];
+  items: StoreModel[];
 }
 
 export default function StoreSwitcher({ className, items = [] }: StoreSwitcherProps) {

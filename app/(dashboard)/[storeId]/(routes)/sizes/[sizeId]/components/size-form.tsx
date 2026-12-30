@@ -51,9 +51,15 @@ export const SizeForm: React.FC<SizeFormProps> = ({
 
   const form = useForm<SizeFormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: initialData || {
-      name: ''
-    }
+    defaultValues: initialData
+      ? {
+          name: initialData.name ?? "",
+          value: initialData.value ?? "",
+        }
+      : {
+          name: "",
+          value: "",
+        }
   });
 
   const onSubmit = async (data: SizeFormValues) => {
@@ -67,7 +73,7 @@ export const SizeForm: React.FC<SizeFormProps> = ({
       router.refresh();
       router.push(`/${params.storeId}/sizes`);
       toast.success(toastMessage);
-    } catch (error: any) {
+    } catch {
       toast.error('Something went wrong.');
     } finally {
       setLoading(false);
@@ -81,7 +87,7 @@ export const SizeForm: React.FC<SizeFormProps> = ({
       router.refresh();
       router.push(`/${params.storeId}/sizes`);
       toast.success('Size deleted.');
-    } catch (error: any) {
+    } catch {
       toast.error('Make sure you removed all products using this size first.');
     } finally {
       setLoading(false);

@@ -1,11 +1,11 @@
 "use client";
 
-import { CldUploadWidget } from "next-cloudinary";
-import { useEffect, useState } from "react";
+import { CldUploadWidget, type CldUploadWidgetProps } from "next-cloudinary";
 
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { ImagePlus, Trash } from "lucide-react";
+import { useMounted } from "@/hooks/use-mounted";
 
 interface ImageUploadProps {
   disabled?: boolean;
@@ -20,14 +20,12 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   onRemove,
   value,
 }) => {
-  const [isMounted, setIsMounted] = useState(false);
+  const isMounted = useMounted();
 
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
-  const onUpload = (result: any) => {
-    onChange(result.info.secure_url);
+  const onUpload: NonNullable<CldUploadWidgetProps["onSuccess"]> = (result) => {
+    if (result.info && typeof result.info === "object" && "secure_url" in result.info) {
+      onChange(String(result.info.secure_url));
+    }
   };
 
   if (!isMounted) {
@@ -52,11 +50,20 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
                 <Trash className="h-4 w-4" />
               </Button>
             </div>
-            <Image fill className="object-cover" alt="Image" src={url} />
+            <Image
+              fill
+              sizes="200px"
+              className="object-cover"
+              alt="Image"
+              src={url}
+            />
           </div>
         ))}
       </div>
-      <CldUploadWidget onUpload={onUpload} uploadPreset="rw8axa3z">
+      <CldUploadWidget
+        onSuccess={onUpload}
+        uploadPreset="rw8axa3z"
+      >
         {({ open }) => {
           const onClick = () => {
             open();

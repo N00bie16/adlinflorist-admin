@@ -12,16 +12,8 @@ export async function OPTIONS() {
   return NextResponse.json({}, { headers: corsHeaders });
 }
 
-interface Parameter {
-  item_details: any;
-  transaction_details?: Object;
-  customer_details?: Object;
-}
-
-export async function POST(
-  req: Request,
-  { params }: { params: { storeId: string } }
-) {
+export async function POST(req: Request, props: { params: Promise<{ storeId: string }> }) {
+  const params = await props.params;
   const { productIds, formData } = await req.json();
   // console.log(formData);
 
@@ -58,7 +50,7 @@ export async function POST(
   });
 
   // Buat instance Snap
-  let snap = new Midtrans.Snap({
+  const snap = new Midtrans.Snap({
     isProduction: false, // Ganti dengan false jika masih dalam tahap pengembangan
     serverKey: process.env.MIDTRANS_SERVER_KEY, // Ganti dengan server key Midtrans Anda
     clientKey: process.env.MIDTRANS_CLIENT_KEY, // Ganti dengan client key Midtrans Anda
@@ -76,7 +68,7 @@ export async function POST(
   //   });
   // });
 
-  let parameter = {
+  const parameter = {
     transaction_details: {
       order_id: order.id, // Ganti dengan ID pesanan Anda
       gross_amount: totalPrice,

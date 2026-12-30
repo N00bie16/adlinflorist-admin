@@ -36,7 +36,7 @@ export const CellAction: React.FC<CellActionProps> = ({
       await axios.delete(`/api/${params.storeId}/billboards/${data.id}`);
       toast.success('Billboard deleted.');
       router.refresh();
-    } catch (error) {
+    } catch {
       toast.error('Make sure you removed all categories using this billboard first.');
     } finally {
       setOpen(false);

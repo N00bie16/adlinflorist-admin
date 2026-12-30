@@ -1,15 +1,13 @@
 import { NextResponse } from "next/server";
-import { auth } from "@clerk/nextjs";
+import { getAuthUserId } from "@/lib/auth";
 
 import prismadb from "@/lib/prismadb";
 
 
-export async function PATCH(
-  req: Request,
-  { params }: { params: { storeId: string } }
-) {
+export async function PATCH(req: Request, props: { params: Promise<{ storeId: string }> }) {
+  const params = await props.params;
   try {
-    const { userId } = auth();
+    const userId = await getAuthUserId();
     const body = await req.json();
 
     const { name } = body;
@@ -44,12 +42,10 @@ export async function PATCH(
 };
 
 
-export async function DELETE(
-  req: Request,
-  { params }: { params: { storeId: string } }
-) {
+export async function DELETE(req: Request, props: { params: Promise<{ storeId: string }> }) {
+  const params = await props.params;
   try {
-    const { userId } = auth();
+    const userId = await getAuthUserId();
 
     if (!userId) {
       return new NextResponse("Unauthenticated", { status: 403 });

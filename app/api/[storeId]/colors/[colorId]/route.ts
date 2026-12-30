@@ -1,12 +1,10 @@
 import { NextResponse } from "next/server";
-import { auth } from "@clerk/nextjs";
+import { getAuthUserId } from "@/lib/auth";
 
 import prismadb from "@/lib/prismadb";
 
-export async function GET(
-  req: Request,
-  { params }: { params: { colorId: string } }
-) {
+export async function GET(req: Request, props: { params: Promise<{ colorId: string }> }) {
+  const params = await props.params;
   try {
     if (!params.colorId) {
       return new NextResponse("Color id is required", { status: 400 });
@@ -27,10 +25,11 @@ export async function GET(
 
 export async function DELETE(
   req: Request,
-  { params }: { params: { colorId: string, storeId: string } }
+  props: { params: Promise<{ colorId: string, storeId: string }> }
 ) {
+  const params = await props.params;
   try {
-    const { userId } = auth();
+    const userId = await getAuthUserId();
 
     if (!userId) {
       return new NextResponse("Unauthenticated", { status: 403 });
@@ -67,10 +66,11 @@ export async function DELETE(
 
 export async function PATCH(
   req: Request,
-  { params }: { params: { colorId: string, storeId: string } }
+  props: { params: Promise<{ colorId: string, storeId: string }> }
 ) {
+  const params = await props.params;
   try {
-    const { userId } = auth();
+    const userId = await getAuthUserId();
 
     const body = await req.json();
 

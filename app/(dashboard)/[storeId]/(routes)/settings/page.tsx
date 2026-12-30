@@ -1,16 +1,17 @@
 import { redirect } from "next/navigation";
-import { auth } from "@clerk/nextjs";
+import { getAuthUserId } from "@/lib/auth";
 
 import prismadb from "@/lib/prismadb";
 
 import { SettingsForm } from "./components/settings-form";
 
-const SettingsPage = async ({
-  params
-}: {
-  params: { storeId: string }
-}) => {
-  const { userId } = auth();
+const SettingsPage = async (
+  props: {
+    params: Promise<{ storeId: string }>
+  }
+) => {
+  const params = await props.params;
+  const userId = await getAuthUserId();
 
   if (!userId) {
     redirect('/sign-in');
