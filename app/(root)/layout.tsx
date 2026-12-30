@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { auth } from '@clerk/nextjs';
+import { getAuthUserId } from '@/lib/auth';
 
 import prismadb from '@/lib/prismadb';
 
@@ -8,7 +8,7 @@ export default async function SetupLayout({
 }: {
   children: React.ReactNode
 }) {
-  const { userId } = auth();
+  const userId = await getAuthUserId();
 
   if (!userId) {
     redirect('/sign-in');

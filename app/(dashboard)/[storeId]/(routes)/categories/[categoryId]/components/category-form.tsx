@@ -54,10 +54,15 @@ export const CategoryForm: React.FC<CategoryFormProps> = ({
 
   const form = useForm<CategoryFormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: initialData || {
-      name: '',
-      billboardId: '',
-    }
+    defaultValues: initialData
+      ? {
+          name: initialData.name ?? "",
+          billboardId: initialData.billboardId ?? "",
+        }
+      : {
+          name: "",
+          billboardId: "",
+        }
   });
 
   const onSubmit = async (data: CategoryFormValues) => {
@@ -71,7 +76,7 @@ export const CategoryForm: React.FC<CategoryFormProps> = ({
       router.refresh();
       router.push(`/${params.storeId}/categories`);
       toast.success(toastMessage);
-    } catch (error: any) {
+    } catch {
       toast.error('Something went wrong.');
     } finally {
       setLoading(false);
@@ -85,7 +90,7 @@ export const CategoryForm: React.FC<CategoryFormProps> = ({
       router.refresh();
       router.push(`/${params.storeId}/categories`);
       toast.success('Category deleted.');
-    } catch (error: any) {
+    } catch {
       toast.error('Make sure you removed all products using this category first.');
     } finally {
       setLoading(false);

@@ -52,10 +52,15 @@ export const BillboardForm: React.FC<BillboardFormProps> = ({
 
   const form = useForm<BillboardFormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: initialData || {
-      label: '',
-      imageUrl: ''
-    }
+    defaultValues: initialData
+      ? {
+          label: initialData.label ?? "",
+          imageUrl: initialData.imageUrl ?? "",
+        }
+      : {
+          label: "",
+          imageUrl: "",
+        }
   });
 
   const onSubmit = async (data: BillboardFormValues) => {
@@ -69,7 +74,7 @@ export const BillboardForm: React.FC<BillboardFormProps> = ({
       router.refresh();
       router.push(`/${params.storeId}/billboards`);
       toast.success(toastMessage);
-    } catch (error: any) {
+    } catch {
       toast.error('Something went wrong.');
     } finally {
       setLoading(false);
@@ -83,7 +88,7 @@ export const BillboardForm: React.FC<BillboardFormProps> = ({
       router.refresh();
       router.push(`/${params.storeId}/billboards`);
       toast.success('Billboard deleted.');
-    } catch (error: any) {
+    } catch {
       toast.error('Make sure you removed all categories using this billboard first.');
     } finally {
       setLoading(false);

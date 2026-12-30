@@ -1,17 +1,22 @@
 import { redirect } from 'next/navigation';
-import { auth } from '@clerk/nextjs';
+import { getAuthUserId } from '@/lib/auth';
 
 import Navbar from '@/components/navbar'
 import prismadb from '@/lib/prismadb';
 
-export default async function DashboardLayout({
-  children,
-  params
-}: {
-  children: React.ReactNode
-  params: { storeId: string }
-}) {
-  const { userId } = auth();
+export default async function DashboardLayout(
+  props: {
+    children: React.ReactNode
+    params: Promise<{ storeId: string }>
+  }
+) {
+  const params = await props.params;
+
+  const {
+    children
+  } = props;
+
+  const userId = await getAuthUserId();
 
   if (!userId) {
     redirect('/sign-in');
@@ -26,7 +31,7 @@ export default async function DashboardLayout({
 
   if (!store) {
     redirect('/');
-  };
+  }
 
   return (
     <>

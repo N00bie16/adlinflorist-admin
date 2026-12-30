@@ -1,14 +1,12 @@
 import { NextResponse } from 'next/server';
-import { auth } from '@clerk/nextjs';
+import { getAuthUserId } from '@/lib/auth';
 
 import prismadb from '@/lib/prismadb';
 
-export async function POST(
-  req: Request,
-  { params }: { params: { storeId: string } }
-) {
+export async function POST(req: Request, props: { params: Promise<{ storeId: string }> }) {
+  const params = await props.params;
   try {
-    const { userId } = auth();
+    const userId = await getAuthUserId();
 
     const body = await req.json();
 
@@ -26,7 +24,7 @@ export async function POST(
       return new NextResponse("Images are required", { status: 400 });
     }
 
-    if (!price) {
+    if (typeof price !== "number" || Number.isNaN(price) || price <= 0) {
       return new NextResponse("Price is required", { status: 400 });
     }
 
@@ -84,10 +82,8 @@ export async function POST(
   }
 };
 
-export async function GET(
-  req: Request,
-  { params }: { params: { storeId: string } },
-) {
+export async function GET(req: Request, props: { params: Promise<{ storeId: string }> }) {
+  const params = await props.params;
   try {
     const { searchParams } = new URL(req.url)
     const categoryId = searchParams.get('categoryId') || undefined;
